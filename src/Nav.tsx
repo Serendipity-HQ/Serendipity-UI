@@ -2,24 +2,19 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, Compass, BookOpen, Users, User, Leaf, Sparkles } from 'lucide-react'
+import { House, Compass, BookOpenText, UsersRound, CircleUserRound, Leaf, Sparkles } from 'lucide-react'
 
 const NAV_ITEMS = [
-  { href: '/home',     label: 'Home',    icon: Home },
-  { href: '/discover', label: 'Discover',icon: Compass },
-  { href: '/notes',    label: 'Journal',  icon: BookOpen },
-  { href: '/people',   label: 'People',  icon: Users },
-  { href: '/profile',  label: 'Profile', icon: User },
+  { href: '/home',     label: 'Home',    icon: House,           glyph: 'home' },
+  { href: '/discover', label: 'Discover',icon: Compass,         glyph: 'discover' },
+  { href: '/notes',    label: 'Journal',  icon: BookOpenText,    glyph: 'journal' },
+  { href: '/people',   label: 'People',   icon: UsersRound,      glyph: 'people' },
+  { href: '/profile',  label: 'Profile',  icon: CircleUserRound, glyph: 'profile' },
 ]
 
-const HOST_NAV_ITEM = { href: '/host', label: 'Host', icon: Sparkles }
+const HOST_NAV_ITEM = { href: '/host', label: 'Host', icon: Sparkles, glyph: 'host' }
 
-type Props = {
-  isLoggedIn: boolean
-  isHost?: boolean
-}
-
-export default function Nav({ isLoggedIn, isHost = false }: Props) {
+export default function Nav({ isLoggedIn, isHost = false }: { isLoggedIn: boolean; isHost?: boolean }) {
   const pathname = usePathname()
   const navItems = isHost
     ? [...NAV_ITEMS.slice(0, 2), HOST_NAV_ITEM, ...NAV_ITEMS.slice(2)]
@@ -29,10 +24,10 @@ export default function Nav({ isLoggedIn, isHost = false }: Props) {
 
   if (isPublicPage || !isLoggedIn) {
     return (
-      <header className="sticky top-0 z-50 bg-white/8 backdrop-blur-2xl border-b border-white/14">
+      <header className="sticky top-0 z-50 border-b border-[#9f927c] bg-[#fff8e8]/95">
         <div className="max-w-6xl mx-auto px-5 h-14 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 group">
-            <Leaf className="w-4 h-4 text-[#F8E1C5] transition-transform duration-300 group-hover:rotate-12" strokeWidth={1.5} />
+            <Leaf className="h-4 w-4 text-terracotta transition-transform duration-300 group-hover:rotate-12" strokeWidth={1.8} />
             <span className="font-serif text-base tracking-wide text-charcoal">Serendipity</span>
           </Link>
           {!isLoggedIn && (
@@ -40,7 +35,7 @@ export default function Nav({ isLoggedIn, isHost = false }: Props) {
               <Link href="/login" className="text-xs tracking-widest uppercase text-muted hover:text-charcoal transition-colors duration-200 link-underline">
                 Sign in
               </Link>
-              <Link href="/signup" className="text-xs tracking-widest uppercase bg-charcoal text-cream px-5 py-2.5 rounded-full hover:bg-charcoal/85 transition-colors duration-200 active:scale-95">
+              <Link href="/signup" className="border border-charcoal bg-charcoal px-5 py-2.5 text-xs uppercase tracking-widest text-cream transition-colors duration-200 hover:bg-terracotta active:scale-95">
                 Join
               </Link>
             </div>
@@ -53,24 +48,26 @@ export default function Nav({ isLoggedIn, isHost = false }: Props) {
   return (
     <>
       {/* Desktop top nav */}
-      <header className="hidden md:block sticky top-0 z-50 bg-white/8 backdrop-blur-2xl border-b border-white/14">
+      <header className="sticky top-0 z-50 hidden border-b border-[#9f927c] bg-[#fff8e8]/95 md:block">
         <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
           <Link href="/home" className="flex items-center gap-2 group">
-            <Leaf className="w-4 h-4 text-[#F8E1C5] transition-transform duration-300 group-hover:rotate-12" strokeWidth={1.5} />
+            <Leaf className="h-4 w-4 text-terracotta transition-transform duration-300 group-hover:rotate-12" strokeWidth={1.8} />
             <span className="font-serif text-base tracking-wide text-charcoal">Serendipity</span>
           </Link>
-          <nav className="flex items-center gap-1">
-            {navItems.map(({ href, label, icon: Icon }) => {
+          <nav className="flex items-center gap-1" aria-label="Primary navigation">
+            {navItems.map(({ href, label, icon: Icon, glyph }) => {
               const active = pathname === href || pathname.startsWith(href + '/')
               return (
                 <Link
                   key={href}
                   href={href}
-                  className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs tracking-widest uppercase transition-all duration-200 ${
-                    active ? 'bg-white/18 text-cream shadow-sm border border-white/16' : 'text-muted hover:text-charcoal hover:bg-white/10'
+                  className={`flex items-center gap-1.5 border px-4 py-2 text-xs uppercase tracking-widest transition-all duration-200 ${
+                    active ? 'border-charcoal bg-charcoal text-cream shadow-[2px_2px_0_#d6624b]' : 'border-transparent text-muted hover:border-[#b8aa91] hover:text-charcoal'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  <span className={`nav-glyph nav-glyph--${glyph}`} aria-hidden="true">
+                    <Icon className="h-3.5 w-3.5" strokeWidth={1.8} />
+                  </span>
                   {label}
                 </Link>
               )
@@ -80,20 +77,23 @@ export default function Nav({ isLoggedIn, isHost = false }: Props) {
       </header>
 
       {/* Mobile bottom nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/8 backdrop-blur-2xl border-t border-white/14">
-        <div className="flex">
-          {navItems.map(({ href, label, icon: Icon }) => {
+      <nav className="app-mobile-nav fixed inset-x-0 bottom-0 z-50 border-t border-[#8f826d] bg-[#fff8e8] md:hidden" aria-label="Primary navigation">
+        <div className="flex px-1 pb-[max(6px,env(safe-area-inset-bottom))] pt-1">
+          {navItems.map(({ href, label, icon: Icon, glyph }) => {
             const active = pathname === href || pathname.startsWith(href + '/')
             return (
               <Link
                 key={href}
                 href={href}
-                className={`flex-1 flex flex-col items-center gap-1 py-3 text-[9px] tracking-widest uppercase transition-colors duration-200 ${
-                  active ? 'text-[#F8E1C5]' : 'text-muted'
+                className={`relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-[8px] uppercase tracking-[0.08em] transition-colors duration-200 ${
+                  active ? 'text-[#293028]' : 'text-[#6d746b]'
                 }`}
               >
-                <Icon className={`w-5 h-5 transition-transform duration-200 ${active ? 'scale-110' : ''}`} strokeWidth={active ? 2 : 1.5} />
+                <span className={`nav-glyph nav-glyph--${glyph}`} aria-hidden="true">
+                  <Icon className="h-[17px] w-[17px]" strokeWidth={active ? 2.2 : 1.7} />
+                </span>
                 {label}
+                {active && <span className="absolute bottom-1 h-0.5 w-5 rotate-[-2deg] bg-terracotta" aria-hidden="true" />}
               </Link>
             )
           })}

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { MapPin, Clock, Users } from 'lucide-react'
+import { MapPin, Clock, Users, ArrowUpRight } from 'lucide-react'
 import type { Experience, Host } from '@serendipity-hq/design'
 import LaneBadge from './LaneBadge'
 
@@ -28,7 +28,7 @@ export default function ExperienceCard({ experience, host, variant = 'grid' }: P
   return (
     <Link href={`/experience/${experience.id}`} className="group block">
       <article
-        className={`liquid-card rounded-[36px] overflow-hidden card-lift ${
+        className={`invitation-card lane-shadow-${experience.lane} overflow-hidden card-lift ${
           variant === 'featured' ? 'flex flex-col md:flex-row' : ''
         }`}
       >
@@ -57,7 +57,7 @@ export default function ExperienceCard({ experience, host, variant = 'grid' }: P
           <div className="flex items-start justify-between gap-2">
             <LaneBadge lane={experience.lane} />
             {isFull && (
-              <span className="border border-white/16 bg-white/8 text-[9px] tracking-widest uppercase text-muted rounded-full px-2 py-1">
+              <span className="stamp-mark stamp-ink text-[8px]">
                 Full
               </span>
             )}
@@ -65,13 +65,13 @@ export default function ExperienceCard({ experience, host, variant = 'grid' }: P
 
           <div>
             <h3
-              className={`font-serif text-charcoal leading-snug transition-colors duration-200 group-hover:text-[#F0B47F] ${
-              variant === 'featured' ? 'text-2xl md:text-3xl font-normal' : 'text-xl font-normal'
+              className={`font-serif font-semibold text-charcoal leading-[1.08] transition-colors duration-200 group-hover:text-terracotta ${
+              variant === 'featured' ? 'text-2xl md:text-3xl' : 'text-xl'
               }`}
             >
               {experience.title}
             </h3>
-            <p className="text-xs text-muted mt-1 tracking-wide">with {host.name}</p>
+            <p className="text-xs text-muted mt-1 tracking-wide">A note from {host.name}</p>
           </div>
 
           {variant === 'featured' && (
@@ -97,10 +97,10 @@ export default function ExperienceCard({ experience, host, variant = 'grid' }: P
             )}
           </div>
 
-          <div className="flex items-center justify-between mt-auto pt-3 border-t border-white/14">
-            <span className="font-serif text-charcoal text-2xl font-normal">${experience.price}</span>
-            <span className="rounded-full bg-[#F8E1C5] px-3 py-1.5 text-[10px] font-semibold tracking-widest uppercase text-[#15251E]">
-              Reserve →
+          <div className="mt-auto flex items-center justify-between border-t border-[#c8bca4] pt-3">
+            <span className="font-serif text-2xl font-semibold text-charcoal">${experience.price}</span>
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#a74838]">
+              View invitation <ArrowUpRight className="h-3.5 w-3.5" />
             </span>
           </div>
         </div>
