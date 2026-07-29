@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { MapPin, Clock, Users, ArrowUpRight } from 'lucide-react'
+import { MapPin, Clock, Users, ArrowUpRight, X } from 'lucide-react'
 import type { Experience, Host } from '@serendipity-hq/design'
 import LaneBadge from './LaneBadge'
 
@@ -8,6 +8,12 @@ type Props = {
   experience: Experience
   host: Host
   variant?: 'featured' | 'grid'
+  /**
+   * When provided, renders a "not for me" control on the card. Used by the
+   * Growth lane so the recommendation algorithm has a negative signal to
+   * learn from, not just bookings. Omit to leave the card as-is.
+   */
+  onDismiss?: () => void
 }
 
 function formatDate(dt: string) {
@@ -20,7 +26,7 @@ function formatTime(dt: string) {
   return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
 }
 
-export default function ExperienceCard({ experience, host, variant = 'grid' }: Props) {
+export default function ExperienceCard({ experience, host, variant = 'grid', onDismiss }: Props) {
   const spotsLeft = experience.spotsTotal - experience.spotsBooked
   const isFull = spotsLeft === 0
   const imageSrc = experience.imageUrl || `https://picsum.photos/seed/${experience.imageSeed}/600/450`
@@ -56,11 +62,28 @@ export default function ExperienceCard({ experience, host, variant = 'grid' }: P
         <div className={`p-5 flex flex-col gap-3 ${variant === 'featured' ? 'flex-1 md:p-7' : ''}`}>
           <div className="flex items-start justify-between gap-2">
             <LaneBadge lane={experience.lane} />
-            {isFull && (
-              <span className="stamp-mark stamp-ink text-[8px]">
-                Full
-              </span>
-            )}
+            <div className="flex items-center gap-1.5">
+              {isFull && (
+                <span className="stamp-mark stamp-ink text-[8px]">
+                  Full
+                </span>
+              )}
+              {onDismiss && (
+                <button
+                  type="button"
+                  aria-label="Not for me"
+                  title="Not for me"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    onDismiss()
+                  }}
+                  className="flex items-center justify-center w-6 h-6 rounded-full bg-black/10 text-cream/90 hover:bg-black/25 transition-colors duration-200 active:scale-90"
+                >
+                  <X className="w-3 h-3" strokeWidth={2} />
+                </button>
+              )}
+            </div>
           </div>
 
           <div>
